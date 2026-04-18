@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burning Moor — Book Release</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0a0a0a;color:#fff;font-family:Georgia,'Times New Roman',serif;min-height:100vh}
+.wrap{background:#0a0a0a;min-height:100vh;width:100%}
+.header{padding:32px 32px 24px;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #222}
+.header-left .tag{font-size:11px;letter-spacing:3px;color:#ff2200;text-transform:uppercase;margin-bottom:8px}
+.header-left .title{font-size:clamp(36px,6vw,64px);line-height:1;letter-spacing:-2px;color:#fff;font-weight:400}
+.header-left .title em{color:#ff2200;font-style:italic}
+.header-right{text-align:right}
+.header-right .issue{font-size:11px;letter-spacing:2px;color:#444;text-transform:uppercase}
+.header-right .date{font-size:13px;color:#666;margin-top:4px;font-style:italic}
+.main{display:grid;grid-template-columns:1fr 280px;min-height:600px}
+@media(max-width:640px){.main{grid-template-columns:1fr}}
+.canvas-area{position:relative;background:#000;border-right:1px solid #1a1a1a}
+#bookcanvas{width:100%;display:block}
+.canvas-label{position:absolute;bottom:16px;left:20px;font-size:11px;color:rgba(255,34,0,0.4);letter-spacing:2px}
+.canvas-hint{position:absolute;bottom:16px;right:20px;font-size:11px;color:rgba(255,255,255,0.15);letter-spacing:1px;font-style:italic}
+.sidebar{background:#0d0d0d;padding:28px 22px;border-left:1px solid #1a1a1a;overflow-y:auto}
+.sidebar-section{margin-bottom:28px}
+.sidebar-section h3{font-size:10px;letter-spacing:3px;color:#ff2200;text-transform:uppercase;margin-bottom:16px;font-weight:400}
+.ctrl-row{margin-bottom:14px}
+.ctrl-label{font-size:11px;color:#555;letter-spacing:1px;margin-bottom:6px;display:flex;justify-content:space-between}
+.ctrl-label span{color:#fff;font-style:italic}
+input[type=range]{width:100%;accent-color:#ff2200;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-track{background:#1a1a1a;height:2px}
+.color-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px}
+.color-swatch{width:100%;aspect-ratio:1;border-radius:3px;cursor:pointer;border:2px solid transparent;transition:border-color 0.15s,transform 0.15s}
+.color-swatch:hover{transform:scale(1.1)}
+.color-swatch.active{border-color:#fff}
+.shape-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shape-btn{padding:8px 6px;border:1px solid #222;background:transparent;color:#666;font-family:Georgia,serif;font-size:11px;cursor:pointer;text-align:center;letter-spacing:1px;transition:all 0.15s}
+.shape-btn:hover{border-color:#ff2200;color:#ff2200}
+.shape-btn.active{border-color:#ff2200;background:#ff2200;color:#000}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.toggle-row label{font-size:11px;color:#555;letter-spacing:1px}
+.toggle{width:36px;height:20px;background:#1a1a1a;border-radius:10px;cursor:pointer;position:relative;transition:background 0.2s}
+.toggle.on{background:#ff2200}
+.toggle:after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform 0.2s}
+.toggle.on:after{transform:translateX(16px)}
+.anim-btn{width:100%;padding:10px;border:1px solid #ff2200;background:transparent;color:#ff2200;font-family:Georgia,serif;font-size:12px;cursor:pointer;letter-spacing:2px;transition:all 0.15s;margin-bottom:8px}
+.anim-btn:hover{background:#ff2200;color:#000}
+.anim-btn.running{background:#ff2200;color:#000}
+.bottom{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid #1a1a1a}
+@media(max-width:480px){.bottom{grid-template-columns:1fr}}
+.bottom-cell{padding:24px 32px;border-right:1px solid #1a1a1a}
+.bottom-cell:last-child{border-right:none}
+.bottom-cell .label{font-size:10px;letter-spacing:3px;color:#444;text-transform:uppercase;margin-bottom:8px}
+.bottom-cell .val{font-size:clamp(24px,4vw,42px);color:#fff;line-height:1;letter-spacing:-1px}
+.bottom-cell .val em{color:#ff2200;font-style:italic}
+.bottom-cell .sub{font-size:12px;color:#444;margin-top:6px;font-style:italic}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="header-left">
+      <div class="tag">Book Release — 2026</div>
+      <div class="title">Burning<br><em>Moor</em></div>
+    </div>
+    <div class="header-right">
+      <div class="issue">#objkt4objkt</div>
+      <div class="date">Limited edition · Tezos</div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="canvas-area">
+      <canvas id="bookcanvas"></canvas>
+      <div class="canvas-label">drag · scroll</div>
+      <div class="canvas-hint">interactive 3d</div>
+    </div>
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <h3>Cover Color</h3>
+        <div class="color-grid" id="colorGrid"></div>
+      </div>
+      <div class="sidebar-section">
+        <h3>Shape</h3>
+        <div class="shape-grid">
+          <button class="shape-btn active" onclick="setShape('book',this)">Books</button>
+          <button class="shape-btn" onclick="setShape('slab',this)">Slabs</button>
+          <button class="shape-btn" onclick="setShape('cube',this)">Cubes</button>
+          <button class="shape-btn" onclick="setShape('wedge',this)">Wedges</button>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <h3>Scale</h3>
+        <div class="ctrl-row">
+          <div class="ctrl-label">Width <span id="wval">1.0</span></div>
+          <input type="range" min="0.4" max="2" step="0.05" value="1" id="slW" oninput="updateScale()">
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-label">Height <span id="hval">1.0</span></div>
+          <input type="range" min="0.4" max="2" step="0.05" value="1" id="slH" oninput="updateScale()">
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-label">Gap <span id="gval">0.04</span></div>
+          <input type="range" min="0" max="0.8" step="0.02" value="0.04" id="slG" oninput="updateScale()">
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <h3>Line Style</h3>
+        <div class="ctrl-row">
+          <div class="ctrl-label">Opacity <span id="opval">100%</span></div>
+          <input type="range" min="0.1" max="1" step="0.05" value="1" id="slOp" oninput="updateLines()">
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-label">Inner lines <span id="lnval">18</span></div>
+          <input type="range" min="0" max="40" step="1" value="18" id="slLn" oninput="rebuildLines()">
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <h3>Motion</h3>
+        <div class="toggle-row">
+          <label>Auto rotate</label>
+          <div class="toggle on" id="tgRotate" onclick="toggleRotate()"></div>
+        </div>
+        <div class="toggle-row">
+          <label>Float</label>
+          <div class="toggle on" id="tgFloat" onclick="toggleFloat()"></div>
+        </div>
+        <div class="toggle-row">
+          <label>Wireframe only</label>
+          <div class="toggle" id="tgWire" onclick="toggleWire()"></div>
+        </div>
+        <button class="anim-btn" id="explodeBtn" onclick="triggerExplode()">explode</button>
+        <button class="anim-btn" onclick="resetView()">reset view</button>
+      </div>
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="bottom-cell">
+      <div class="label">Title</div>
+      <div class="val">Burning<br><em>Moor</em></div>
+      <div class="sub">A poem in six parts</div>
+    </div>
+    <div class="bottom-cell">
+      <div class="label">Edition</div>
+      <div class="val"><em>36</em></div>
+      <div class="sub">Open edition · #objkt4objkt2026</div>
+    </div>
+    <div class="bottom-cell">
+      <div class="label">Format</div>
+      <div class="val">Digital<br><em>Object</em></div>
+      <div class="sub">Interactive · Tezos blockchain</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+var COLORS=[{hex:'#ff2200'},{hex:'#ffffff'},{hex:'#ffcc00'},{hex:'#00aaff'},{hex:'#aa44ff'},{hex:'#00ff88'},{hex:'#ff6600'},{hex:'#ff0088'},{hex:'#888888'},{hex:'#44ffee'}];
+var activeColor='#ff2200',autoRotate=true,doFloat=true,wireOnly=false,exploding=false,explodeT=0,currentShape='book';
+var colorGrid=document.getElementById('colorGrid');
+COLORS.forEach(function(c,i){var s=document.createElement('div');s.className='color-swatch'+(i===0?' active':'');s.style.background=c.hex;s.onclick=function(){document.querySelectorAll('.color-swatch').forEach(function(x){x.classList.remove('active')});s.classList.add('active');activeColor=c.hex;updateColor()};colorGrid.appendChild(s)});
+var canvas=document.getElementById('bookcanvas');
+var area=canvas.parentElement;
+var W=area.offsetWidth||window.innerWidth||680;
+var H=Math.round(W*0.7);if(H<280)H=280;
+canvas.width=W;canvas.height=H;canvas.style.height=H+'px';
+var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
+renderer.setSize(W,H);renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setClearColor(0x000000,1);
+var scene=new THREE.Scene();
+var camera=new THREE.PerspectiveCamera(42,W/H,0.1,100);
+camera.position.set(4,3,5);camera.lookAt(0,0.3,0);
+var pivot=new THREE.Group();scene.add(pivot);
+var edgeMat=new THREE.LineBasicMaterial({color:0xff2200,transparent:true,opacity:1});
+var solidMat=new THREE.MeshBasicMaterial({color:0x000000,side:THREE.FrontSide});
+var lineMat=new THREE.LineBasicMaterial({color:0xff2200,transparent:true,opacity:0.3});
+var bookGroup=null,solidMeshes=[],edgeLines=[],lineGroups=[];
+var scaleW=1,scaleH=1,gapVal=0.04;
+function threeColor(hex){return new THREE.Color(hex)}
+function getGeometry(shape,w,h,d){
+  if(shape==='slab')return new THREE.BoxGeometry(w*1.4,h*0.5,d*0.8);
+  if(shape==='cube')return new THREE.BoxGeometry(h*1.8,h*1.8,h*1.8);
+  if(shape==='wedge'){var g=new THREE.BufferGeometry();var hw=w/2,hh=h/2,hd=d/2;var v=new Float32Array([-hw,-hh,-hd,hw,-hh,-hd,hw,-hh,hd,-hw,-hh,hd,-hw,hh,-hd,hw*0.3,hh,-hd,hw*0.3,hh,hd,-hw,hh,hd]);var idx=[0,1,2,0,2,3,4,5,6,4,6,7,0,1,5,0,5,4,2,3,7,2,7,6,0,3,7,0,7,4,1,2,6,1,6,5];g.setAttribute('position',new THREE.BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();return g;}
+  return new THREE.BoxGeometry(w,h,d);
+}
+function buildBooks(){
+  if(bookGroup){pivot.remove(bookGroup);}
+  bookGroup=new THREE.Group();solidMeshes=[];edgeLines=[];lineGroups=[];
+  var bW=2.6*scaleW,bH=0.38*scaleH,bD=1.9,gap=gapVal;
+  var b2W=bW*0.96,b2H=bH*1.05,b2D=bD*0.94;
+  function addBook(gW,gH,gD,px,py,pz,ry){
+    var geo=getGeometry(currentShape,gW,gH,gD);
+    var edges=new THREE.EdgesGeometry(geo);
+    var line=new THREE.LineSegments(edges,edgeMat.clone());
+    line.material.color=threeColor(activeColor);edgeLines.push(line);
+    var solid=new THREE.Mesh(geo,solidMat.clone());solid.renderOrder=-1;solidMeshes.push(solid);
+    var g=new THREE.Group();g.add(solid);g.add(line);g.position.set(px,py,pz);g.rotation.y=ry;bookGroup.add(g);
+  }
+  addBook(bW,bH,bD,0,bH/2,0,0.04);
+  addBook(b2W,b2H,b2D,-0.05,bH+b2H/2+gap,0.06,-0.06);
+  function addPageLines(bw,bh,bd,px,py,pz,ry){
+    var g=new THREE.Group();var count=parseInt(document.getElementById('slLn').value)||18;
+    for(var i=1;i<count;i++){var t=i/count;var pts=[new THREE.Vector3(-bw/2+bw*t,-bh/2,-bd/2),new THREE.Vector3(-bw/2+bw*t,-bh/2,bd/2)];var lg=new THREE.BufferGeometry().setFromPoints(pts);var m=lineMat.clone();m.color=threeColor(activeColor);g.add(new THREE.Line(lg,m));}
+    g.position.set(px,py,pz);g.rotation.y=ry;bookGroup.add(g);lineGroups.push(g);
+  }
+  addPageLines(bW,bH,bD,0,bH/2,0,0.04);
+  addPageLines(b2W,b2H,b2D,-0.05,bH+b2H/2+gap,0.06,-0.06);
+  pivot.add(bookGroup);updateWire();
+}
+buildBooks();
+function updateColor(){var c=threeColor(activeColor);edgeLines.forEach(function(l){l.material.color.set(c)});lineGroups.forEach(function(g){g.children.forEach(function(l){l.material.color.set(c)})})}
+function updateScale(){scaleW=parseFloat(document.getElementById('slW').value);scaleH=parseFloat(document.getElementById('slH').value);gapVal=parseFloat(document.getElementById('slG').value);document.getElementById('wval').textContent=scaleW.toFixed(1);document.getElementById('hval').textContent=scaleH.toFixed(1);document.getElementById('gval').textContent=gapVal.toFixed(2);buildBooks()}
+function updateLines(){var op=parseFloat(document.getElementById('slOp').value);document.getElementById('opval').textContent=Math.round(op*100)+'%';edgeLines.forEach(function(l){l.material.opacity=op});lineGroups.forEach(function(g){g.children.forEach(function(l){l.material.opacity=op*0.35})})}
+function rebuildLines(){buildBooks()}
+function updateWire(){solidMeshes.forEach(function(m){m.visible=!wireOnly})}
+function setShape(s,btn){currentShape=s;document.querySelectorAll('.shape-btn').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');buildBooks()}
+function toggleRotate(){autoRotate=!autoRotate;document.getElementById('tgRotate').classList.toggle('on',autoRotate)}
+function toggleFloat(){doFloat=!doFloat;document.getElementById('tgFloat').classList.toggle('on',doFloat)}
+function toggleWire(){wireOnly=!wireOnly;document.getElementById('tgWire').classList.toggle('on',wireOnly);updateWire()}
+function triggerExplode(){exploding=true;explodeT=0;var btn=document.getElementById('explodeBtn');btn.classList.add('running');btn.textContent='exploding...';setTimeout(function(){exploding=false;btn.classList.remove('running');btn.textContent='explode';buildBooks()},1800)}
+function resetView(){rotX=0.18;rotY=-0.3;targetRotX=rotX;targetRotY=rotY;zoom=1;targetZoom=1}
+var isDragging=false,prevX=0,prevY=0,rotX=0.18,rotY=-0.3,targetRotX=0.18,targetRotY=-0.3,zoom=1,targetZoom=1,t=0;
+canvas.addEventListener('mousedown',function(e){isDragging=true;prevX=e.clientX;prevY=e.clientY});
+window.addEventListener('mouseup',function(){isDragging=false});
+window.addEventListener('mousemove',function(e){if(!isDragging)return;targetRotY+=(e.clientX-prevX)*0.012;targetRotX+=(e.clientY-prevY)*0.009;targetRotX=Math.max(-0.9,Math.min(1.1,targetRotX));prevX=e.clientX;prevY=e.clientY});
+canvas.addEventListener('touchstart',function(e){isDragging=true;prevX=e.touches[0].clientX;prevY=e.touches[0].clientY},{passive:true});
+canvas.addEventListener('touchend',function(){isDragging=false});
+canvas.addEventListener('touchmove',function(e){if(!isDragging)return;targetRotY+=(e.touches[0].clientX-prevX)*0.012;targetRotX+=(e.touches[0].clientY-prevY)*0.009;prevX=e.touches[0].clientX;prevY=e.touches[0].clientY},{passive:true});
+canvas.addEventListener('wheel',function(e){e.preventDefault();targetZoom=Math.max(0.5,Math.min(2.5,targetZoom+e.deltaY*0.001))},{passive:false});
+function animate(){requestAnimationFrame(animate);t+=0.016;rotX+=(targetRotX-rotX)*0.1;rotY+=(targetRotY-rotY)*0.1;zoom+=(targetZoom-zoom)*0.08;pivot.rotation.x=rotX;pivot.rotation.y=autoRotate?rotY+t*0.25:rotY;if(doFloat&&bookGroup){bookGroup.position.y=Math.sin(t*0.8)*0.08}if(exploding&&bookGroup){explodeT+=0.04;bookGroup.children.forEach(function(child,i){var dir=i%2===0?1:-1;child.position.y+=Math.sin(explodeT)*0.015*dir*(i+1);child.position.x+=Math.cos(explodeT)*0.008*(i%3-1);child.rotation.z+=0.01*dir})}camera.position.set(4*zoom,3*zoom,5*zoom);camera.lookAt(0,0.3,0);renderer.render(scene,camera)}
+animate();
+window.addEventListener('resize',function(){var W2=area.offsetWidth||window.innerWidth||680;var H2=Math.round(W2*0.7);if(H2<280)H2=280;canvas.width=W2;canvas.height=H2;canvas.style.height=H2+'px';renderer.setSize(W2,H2);camera.aspect=W2/H2;camera.updateProjectionMatrix()});
+</script>
+</body>
+</html>
